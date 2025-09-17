@@ -843,6 +843,51 @@ app.get(
   })
 );
 
+// PUT /seccion/:id_seccion
+app.put('/seccion/:id_seccion',
+  [param('id_seccion').isInt(), body('seccion').notEmpty()], validate,
+  asyncHandler(async (req, res) => {
+    const { id_seccion } = req.params;
+    const { seccion } = req.body;
+    const r = await pool.query(
+      `UPDATE seccion SET seccion=$1, usuario_modifica=1, fecha_modifica=CURRENT_DATE WHERE id_seccion=$2`,
+      [seccion, id_seccion]
+    );
+    if (!r.rowCount) return res.status(404).json({ error: 'Sección no encontrada' });
+    res.json({ ok: true });
+  })
+);
+
+// PUT /grado/:id_grado
+app.put('/grado/:id_grado',
+  [param('id_grado').isInt(), body('grado').notEmpty(), body('id_seccion').isInt()], validate,
+  asyncHandler(async (req, res) => {
+    const { id_grado } = req.params;
+    const { grado, id_seccion } = req.body;
+    const r = await pool.query(
+      `UPDATE grado SET grado=$1, id_seccion=$2, usuario_modifica=1, fecha_modifica=CURRENT_DATE WHERE id_grado=$3`,
+      [grado, id_seccion, id_grado]
+    );
+    if (!r.rowCount) return res.status(404).json({ error: 'Grado no encontrado' });
+    res.json({ ok: true });
+  })
+);
+
+// PUT /materia/:id_materia
+app.put('/materia/:id_materia',
+  [param('id_materia').isInt(), body('id_grado').isInt(), body('nombre_materia').notEmpty()], validate,
+  asyncHandler(async (req, res) => {
+    const { id_materia } = req.params;
+    const { id_grado, nombre_materia } = req.body;
+    const r = await pool.query(
+      `UPDATE materia SET id_grado=$1, nombre_materia=$2, usuario_modifica=1, fecha_modifica=CURRENT_DATE WHERE id_materia=$3`,
+      [id_grado, nombre_materia, id_materia]
+    );
+    if (!r.rowCount) return res.status(404).json({ error: 'Materia no encontrada' });
+    res.json({ ok: true });
+  })
+);
+
 // =====================
 //       MEDALLERO
 // =====================

@@ -995,7 +995,7 @@ app.get('/medallas/ranking-general', asyncHandler(async (_req, res) => {
   res.json(r.rows);
 }));
 
-// Otorgar medallas
+// Otorgar medallas (CORREGIDO: sin id_materia)
 app.post(
   '/medallas/otorgar',
   [
@@ -1005,18 +1005,31 @@ app.post(
   ],
   validate,
   asyncHandler(async (req, res) => {
-    const { id_usuario, cantidad, id_grado = null, id_seccion = null, usuario_ingreso = 1 } = req.body || {};
+    const {
+      id_usuario,
+      cantidad,
+      id_grado = null,
+      id_seccion = null,
+      usuario_ingreso = 1
+    } = req.body || {};
 
     const q = `
       INSERT INTO medalla_evento
-        (id_usuario, id_grado, id_seccion, id_materia, puntos,
+        (id_usuario, id_grado, id_seccion, puntos,
          estado, usuario_ingreso, fecha_ingreso, usuario_modifica, fecha_modifica, created_at)
       SELECT
-        $1, $2, $3, NULL, 1,
+        $1, $2, $3, 1,
         true, $4, CURRENT_DATE, NULL, NULL, NOW()
       FROM generate_series(1, $5);
     `;
-    await pool.query(q, [id_usuario, id_grado, id_seccion, usuario_ingreso, Number(cantidad)]);
+    await pool.query(q, [
+      id_usuario,
+      id_grado,
+      id_seccion,
+      usuario_ingreso,
+      Number(cantidad),
+    ]);
+
     res.status(201).json({ ok: true, otorgadas: Number(cantidad) });
   })
 );
